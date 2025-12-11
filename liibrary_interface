@@ -1,0 +1,181 @@
+from abc import ABC, abstractmethod
+
+class LibraryInterface(ABC):
+
+    @abstractmethod
+    def add_book(self,book: dict):
+        pass
+
+    @abstractmethod
+    def update_book(self, title: str, updates: dict):
+        pass
+
+    @abstractmethod
+    def delete_book(self, title: str):
+        pass
+
+    @abstractmethod
+    def search_book(self, title: str):
+        pass
+    
+    @abstractmethod
+    def count_books(self) -> int:
+        pass
+
+class Library(LibraryInterface):
+
+# Static / Class Variable
+
+    TOTAL_LIBRARIES = 0
+
+    def __init__(self):
+
+
+        self.books = {
+            "To Kill a Mockingbird": {
+                "title": "To Kill a Mockingbird",
+                "author": "Harper Lee",
+                "year": 1960,
+                "genre": "Fiction"
+            },
+            "1984": {
+                "title": "1984",
+                "author": "George Orwell",
+                "year": 1949,
+                "genre": "Dystopian"
+            },
+            "Pride and Prejudice": {
+                "title": "Pride and Prejudice",
+                "author": "Jane Austen",
+                "year": 1813,
+                "genre": "Romance"
+            },
+            "The Great Gatsby": {
+                "title": "The Great Gatsby",
+                "author": "F. Scott Fitzgerald",
+                "year": 1925,
+                "genre": "Fiction"
+            },
+            "The Catcher in the Rye": {
+                "title": "The Catcher in the Rye",
+                "author": "J.D. Salinger",
+                "year": 1951,
+                "genre": "Fiction"
+            }
+        }
+        Library.TOTAL_LIBRARIES += 1
+
+    def add_book(self, book: dict):
+        required_keys = {"title", "author", "year", "genre"}
+
+        if not required_keys.issubset(book.keys()):
+            print("Error: Book Must have title, author, year, genre")
+
+        title = book["title"]
+
+        if title in self.books:
+            print(f"Book {title} already exists in the library.")
+        else:
+            self.books[title] = book
+            print(f"Sucessfully added {title} to the library.")
+
+    def update_book(self, title, updates: dict):
+        
+        if title in self.books:
+            for key, value in updates.items():
+                if key in ["author", "year", "genre", "title"]:
+                    self.books[title][key] = value
+            if "title" in updates and updates["title"] != title:
+                new_title:str = updates["title"]
+                self.books[new_title] = self.books.pop(title)
+                print(f"Sucessfully updated book. Title changed to {new_title}")
+            else:
+                print(f"Sucessfully updated {title}")
+        else:
+            print(f"Book {title} not found in the library")
+
+    def delete_book(self, title: str):
+        if title in self.books:
+            del self.books[title]
+            print(f"Sucessfully deleted {title} from the library.")
+        else:
+            print(f"Book {title} not found in the library")
+
+    def search_book(self, title: str):
+        if title in self.books:
+            book: dict = self.books[title]
+            print(f"\nBook Found!")
+            print(f"Title: {book['title']}")
+            print(f"Author: {book['author']}")
+            print(f"Year: {book['year']}")
+            print(f"Genre: {book['genre']}")
+            return book
+        else:
+            print(f"Book {title} not found in the library.")
+            return None
+    def count_books(self):
+        count: int = len(self.books)
+        return count
+    
+    def display_all_books(self):
+        if not self.books:
+            print("The library is empty,")
+            return
+        for book in self.books.values():
+            print(f"{book['title']} by {book['author']} ({book['year']}) {book['genre']}")
+            
+    
+# Texting Code
+    
+if __name__ == "__main__":
+    print("LIBRARY MANAGEMENT SYSTEM TESTING")      
+     # Create a library
+    my_library = Library()
+
+    print(f"\n Total Libraries Created: {Library.TOTAL_LIBRARIES}")
+    print(f" Initial book count: {my_library.count_books()}\n")
+
+    print("STEP 1: Adding a New Book")
+
+    new_book : dict = {
+        "title": "DevOps For Dummies",
+        "author": "Mark A.",
+        "year": 2025,
+        "genre": "Technology"
+    }
+    my_library.add_book(new_book)
+    print(f"Current book count: {my_library.count_books()}")
+
+    print("\n STEP 2: Updating a Book")
+    my_library.update_book("1984", {"year": 1950})
+
+    print("\n STEP 3: Searching for a book")
+    found_book = my_library.search_book("The Great Gatsby")
+
+    print("\n STEP 4: Delete a book")
+    my_library.delete_book("The Catcher in the Rye")
+    print(f"Current book count: {my_library.count_books()}")
+
+    print("\n STEP 5: Print all books")
+    my_library.display_all_books()
+
+    another_library = Library()
+    print(f" Total Libraries Created: {Library.TOTAL_LIBRARIES}")
+    print(f" Second library book count: {another_library.count_books()}")
+
+    """
+    Reflection Questions:
+
+    1. Why is an abstract class useful when designing systems?
+    Answer: An aabstract class is a template that forces us to create certain methods 
+
+    2. What is the difference between a class variable and an nstance variable?
+    Answer: Class Variables is shared by all the libraries created while Instance variable is a unique library
+
+    3. What data structure di you choose for storing books, and why?
+    Answer: I chose Dictionary beacuse of its key:value. I chosed it because it makes quick and easier, and because of its no duplicates policy
+
+    4. How would you scale this system to millions of books?
+    Answer: I will move storage to a database (SQL or NoSQL) with indexes on title and other queryable fields.
+    
+    """
